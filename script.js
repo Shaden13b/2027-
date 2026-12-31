@@ -1,6 +1,6 @@
 
 // ==========================================
-// 1. CANVAS SETTINGS
+// 1. CANVAS SETUP
 // ==========================================
 
 const canvas = document.getElementById("fireworks");
@@ -14,6 +14,7 @@ let stars = [];
 let galaxies = [];
 let rockets = [];
 let particles = [];
+let shootingStars = [];
 
 const colors = [
     "#ffffff",
@@ -28,12 +29,12 @@ const colors = [
 
 
 // ==========================================
-// 2. RESIZE CANVAS FOR IPHONE
+// 2. RESIZE FOR IPHONE
 // ==========================================
 
 function resizeCanvas() {
 
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     width = window.innerWidth;
     height = window.innerHeight;
@@ -51,58 +52,73 @@ window.addEventListener("resize", resizeCanvas);
 
 
 // ==========================================
-// 3. CREATE TWINKLING STARS
+// 3. MOVING STARS
 // ==========================================
 
 function createStars() {
 
     stars = [];
 
-    for (let i = 0; i < 350; i++) {
+    for (let i = 0; i < 260; i++) {
 
         stars.push({
 
             x: Math.random() * width,
             y: Math.random() * height,
 
-            size: Math.random() * 1.5 + 0.3,
+            size: Math.random() * 1.7 + 0.3,
 
             opacity: Math.random(),
 
             speed: Math.random() * 0.012 + 0.003,
 
-            direction: Math.random() > 0.5 ? 1 : -1
+            direction: Math.random() > 0.5 ? 1 : -1,
+
+            moveX: (Math.random() - 0.5) * 0.12,
+            moveY: (Math.random() - 0.5) * 0.12
 
         });
 
     }
-
 }
 
 
 // ==========================================
-// 4. DRAW ANIMATED STARS
+// 4. DRAW AND MOVE STARS
 // ==========================================
 
 function drawStars() {
 
     stars.forEach(star => {
 
+        // Stars move slowly through space
+
+        star.x += star.moveX;
+        star.y += star.moveY;
+
+        // Wrap stars around screen
+
+        if (star.x < 0) star.x = width;
+        if (star.x > width) star.x = 0;
+
+        if (star.y < 0) star.y = height;
+        if (star.y > height) star.y = 0;
+
+        // Twinkling effect
+
         star.opacity += star.speed * star.direction;
 
         if (star.opacity >= 1 || star.opacity <= 0.15) {
-
             star.direction *= -1;
-
         }
 
         ctx.save();
 
         ctx.globalAlpha = star.opacity;
 
-        ctx.fillStyle = "#dce7ff";
+        ctx.fillStyle = "#e6edff";
 
-        ctx.shadowBlur = star.size * 8;
+        ctx.shadowBlur = star.size * 9;
         ctx.shadowColor = "#a8c7ff";
 
         ctx.beginPath();
@@ -117,12 +133,12 @@ function drawStars() {
 
         ctx.fill();
 
-        // Some stars have glowing cross-shaped rays
+        // Larger glowing stars
 
-        if (star.size > 1.3) {
+        if (star.size > 1.5) {
 
             ctx.strokeStyle = "#dce7ff";
-            ctx.lineWidth = 0.5;
+            ctx.lineWidth = 0.6;
 
             ctx.beginPath();
 
@@ -144,7 +160,82 @@ function drawStars() {
 
 
 // ==========================================
-// 5. CREATE SPIRAL GALAXIES
+// 5. SHOOTING STARS
+// ==========================================
+
+function createShootingStar() {
+
+    shootingStars.push({
+
+        x: Math.random() * width,
+
+        y: Math.random() * height * 0.5,
+
+        vx: 5 + Math.random() * 3,
+
+        vy: 2 + Math.random() * 2,
+
+        alpha: 1,
+
+        length: 80 + Math.random() * 60
+
+    });
+
+}
+
+
+function drawShootingStars() {
+
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+
+        const s = shootingStars[i];
+
+        s.x += s.vx;
+        s.y += s.vy;
+
+        s.alpha -= 0.012;
+
+        const gradient = ctx.createLinearGradient(
+            s.x - s.vx * s.length / 8,
+            s.y - s.vy * s.length / 8,
+            s.x,
+            s.y
+        );
+
+        gradient.addColorStop(0, "rgba(180,200,255,0)");
+        gradient.addColorStop(1, "rgba(255,255,255,0.9)");
+
+        ctx.save();
+
+        ctx.globalAlpha = Math.max(0, s.alpha);
+
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            s.x - s.vx * s.length / 8,
+            s.y - s.vy * s.length / 8
+        );
+
+        ctx.lineTo(s.x, s.y);
+
+        ctx.stroke();
+
+        ctx.restore();
+
+        if (s.alpha <= 0) {
+            shootingStars.splice(i, 1);
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// 6. CREATE SPIRAL GALAXIES
 // ==========================================
 
 function createGalaxies() {
@@ -156,7 +247,7 @@ function createGalaxies() {
         {
             x: width * 0.13,
             y: height * 0.22,
-            size: Math.min(width * 0.19, 100),
+            size: Math.min(width * 0.20, 100),
             rotation: 0
         },
 
@@ -180,27 +271,22 @@ function createGalaxies() {
 
         const points = [];
 
-        for (let i = 0; i < 600; i++) {
+        for (let i = 0; i < 450; i++) {
 
             const arm = i % 3;
 
             const angle =
-                (i / 600) * Math.PI * 5 +
-                arm * (Math.PI * 2 / 3);
+                (i / 450) * Math.PI * 5 +
+                arm * Math.PI * 2 / 3;
 
             const distance = Math.random() * 0.9;
 
-            const spread = Math.random() * 0.18;
-
             points.push({
 
-                x: Math.cos(angle) * distance +
-                   (Math.random() - 0.5) * spread,
+                x: Math.cos(angle) * distance,
+                y: Math.sin(angle) * distance * 0.55,
 
-                y: Math.sin(angle) * distance * 0.55 +
-                   (Math.random() - 0.5) * spread,
-
-                size: Math.random() * 1.3 + 0.3,
+                size: Math.random() * 1.4 + 0.3,
 
                 opacity: Math.random() * 0.6 + 0.2
 
@@ -209,10 +295,8 @@ function createGalaxies() {
         }
 
         galaxies.push({
-
             ...galaxy,
             points: points
-
         });
 
     });
@@ -221,7 +305,7 @@ function createGalaxies() {
 
 
 // ==========================================
-// 6. DRAW MOVING GALAXIES
+// 7. DRAW ROTATING GALAXIES
 // ==========================================
 
 function drawGalaxies(time) {
@@ -230,40 +314,21 @@ function drawGalaxies(time) {
 
         ctx.save();
 
-        // Slow galaxy rotation
-
-        const rotation =
-            galaxy.rotation + time * 0.000025;
-
         ctx.translate(galaxy.x, galaxy.y);
-        ctx.rotate(rotation);
 
-        // Nebula glow
+        ctx.rotate(
+            galaxy.rotation + time * 0.000025
+        );
 
         const glow = ctx.createRadialGradient(
             0, 0, 0,
             0, 0, galaxy.size
         );
 
-        glow.addColorStop(
-            0,
-            "rgba(220,215,255,0.35)"
-        );
-
-        glow.addColorStop(
-            0.3,
-            "rgba(110,130,255,0.18)"
-        );
-
-        glow.addColorStop(
-            0.7,
-            "rgba(90,70,180,0.08)"
-        );
-
-        glow.addColorStop(
-            1,
-            "rgba(30,30,90,0)"
-        );
+        glow.addColorStop(0, "rgba(220,215,255,0.35)");
+        glow.addColorStop(0.3, "rgba(110,130,255,0.18)");
+        glow.addColorStop(0.7, "rgba(90,70,180,0.08)");
+        glow.addColorStop(1, "rgba(30,30,90,0)");
 
         ctx.fillStyle = glow;
 
@@ -278,15 +343,13 @@ function drawGalaxies(time) {
 
         ctx.fill();
 
-        // Spiral galaxy stars
-
         galaxy.points.forEach(point => {
 
             ctx.globalAlpha = point.opacity;
 
-            ctx.fillStyle = "#cbd5ff";
+            ctx.fillStyle = "#dce4ff";
 
-            ctx.shadowBlur = 8;
+            ctx.shadowBlur = 7;
             ctx.shadowColor = "#9baaff";
 
             ctx.beginPath();
@@ -314,26 +377,34 @@ function drawGalaxies(time) {
 
 
 // ==========================================
-// 7. CREATE FIREWORK ROCKET
+// 8. LAUNCH FIREWORK ROCKET
 // ==========================================
 
 function launchFirework(x, y) {
 
+    if (rockets.length >= 8) return;
+
     const startX =
-        width * 0.15 + Math.random() * width * 0.7;
+        x + (Math.random() - 0.5) * width * 0.35;
 
     const startY = height + 10;
+
+    const distance = startY - y;
 
     rockets.push({
 
         x: startX,
         y: startY,
 
+        startX: startX,
+        startY: startY,
+
         targetX: x,
         targetY: y,
 
-        vx: (x - startX) / 35,
-        vy: (y - startY) / 35,
+        progress: 0,
+
+        duration: Math.max(22, distance / 9),
 
         color: colors[
             Math.floor(Math.random() * colors.length)
@@ -347,75 +418,86 @@ function launchFirework(x, y) {
 
 
 // ==========================================
-// 8. DRAW ROCKETS
+// 9. DRAW ROCKETS AND TRAILS
 // ==========================================
 
 function drawRockets() {
 
     for (let i = rockets.length - 1; i >= 0; i--) {
 
-        const rocket = rockets[i];
+        const r = rockets[i];
 
-        rocket.trail.push({
-            x: rocket.x,
-            y: rocket.y
+        r.progress += 1 / r.duration;
+
+        const t = Math.min(r.progress, 1);
+
+        // Smooth rocket movement
+
+        const ease = 1 - Math.pow(1 - t, 2);
+
+        r.x = r.startX +
+            (r.targetX - r.startX) * ease;
+
+        r.y = r.startY +
+            (r.targetY - r.startY) * ease;
+
+        r.trail.push({
+            x: r.x,
+            y: r.y
         });
 
-        if (rocket.trail.length > 10) {
-            rocket.trail.shift();
+        if (r.trail.length > 12) {
+            r.trail.shift();
         }
 
-        rocket.x += rocket.vx;
-        rocket.y += rocket.vy;
+        // Glowing rocket trail
 
-        // Rocket trail
+        for (let j = 1; j < r.trail.length; j++) {
 
-        ctx.beginPath();
+            const previous = r.trail[j - 1];
+            const current = r.trail[j];
 
-        rocket.trail.forEach((point, index) => {
+            ctx.beginPath();
 
-            if (index === 0) {
-                ctx.moveTo(point.x, point.y);
-            } else {
-                ctx.lineTo(point.x, point.y);
-            }
+            ctx.moveTo(previous.x, previous.y);
+            ctx.lineTo(current.x, current.y);
 
-        });
+            ctx.strokeStyle = r.color;
 
-        ctx.strokeStyle = rocket.color;
-        ctx.lineWidth = 2;
+            ctx.globalAlpha = j / r.trail.length * 0.7;
 
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = rocket.color;
+            ctx.lineWidth = j / r.trail.length * 3;
 
-        ctx.stroke();
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = r.color;
 
-        // Rocket head
+            ctx.stroke();
 
-        ctx.beginPath();
+        }
 
-        ctx.arc(
-            rocket.x,
-            rocket.y,
-            3,
-            0,
-            Math.PI * 2
-        );
+        // Bright rocket head
+
+        ctx.globalAlpha = 1;
 
         ctx.fillStyle = "#ffffff";
+
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = r.color;
+
+        ctx.beginPath();
+
+        ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+
         ctx.fill();
 
-        // Explosion at destination
+        // Explode at destination
 
-        const dx = rocket.x - rocket.targetX;
-        const dy = rocket.y - rocket.targetY;
-
-        if (Math.sqrt(dx * dx + dy * dy) < 13) {
+        if (r.progress >= 1) {
 
             createExplosion(
-                rocket.x,
-                rocket.y,
-                rocket.color
+                r.x,
+                r.y,
+                r.color
             );
 
             rockets.splice(i, 1);
@@ -424,19 +506,57 @@ function drawRockets() {
 
     }
 
+    ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
 
 }
 
 
 // ==========================================
-// 9. CREATE FIREWORK EXPLOSIONS
+// 10. CREATE BEAUTIFUL FIREWORK BURSTS
 // ==========================================
 
-function createExplosion(x, y, color) {
+function addParticle(x, y, vx, vy, color, settings = {}) {
+
+    if (particles.length > 1800) return;
+
+    particles.push({
+
+        x: x,
+        y: y,
+
+        vx: vx,
+        vy: vy,
+
+        color: color,
+
+        alpha: 1,
+
+        size: settings.size || 2,
+
+        gravity: settings.gravity ?? 0.035,
+
+        decay: settings.decay || 0.009,
+
+        drag: settings.drag || 0.985,
+
+        trail: settings.trail || false,
+
+        history: []
+
+    });
+
+}
+
+
+// ==========================================
+// 11. FIREWORK EXPLOSION SHAPES
+// ==========================================
+
+function createExplosion(x, y, mainColor) {
 
     const types = [
-        "burst",
+        "peony",
         "ring",
         "willow",
         "heart"
@@ -445,18 +565,24 @@ function createExplosion(x, y, color) {
     const type =
         types[Math.floor(Math.random() * types.length)];
 
-    const count = type === "heart" ? 90 : 130;
+    const count = type === "heart" ? 110 : 150;
+
+    // Main colorful explosion
 
     for (let i = 0; i < count; i++) {
 
-        let angle;
+        const angle =
+            Math.PI * 2 * i / count;
+
         let speed;
         let vx;
         let vy;
 
         if (type === "heart") {
 
-            const t = (i / count) * Math.PI * 2;
+            // Heart-shaped firework
+
+            const t = angle;
 
             const hx =
                 16 * Math.pow(Math.sin(t), 3);
@@ -467,24 +593,22 @@ function createExplosion(x, y, color) {
                 2 * Math.cos(3 * t) -
                 Math.cos(4 * t);
 
-            vx = hx * 0.24;
-            vy = -hy * 0.24;
+            vx = hx * 0.35;
+            vy = -hy * 0.35;
 
         } else {
 
-            angle = Math.PI * 2 * i / count;
-
             if (type === "ring") {
 
-                speed = 3.5;
+                speed = 3.8;
 
             } else if (type === "willow") {
 
-                speed = Math.random() * 4 + 1;
+                speed = Math.random() * 3 + 2;
 
             } else {
 
-                speed = Math.random() * 5 + 2;
+                speed = Math.random() * 5 + 2.5;
 
             }
 
@@ -493,27 +617,69 @@ function createExplosion(x, y, color) {
 
         }
 
-        particles.push({
+        const color = Math.random() > 0.75
+            ? "#ffffff"
+            : mainColor;
 
-            x: x,
-            y: y,
+        addParticle(
+            x,
+            y,
+            vx,
+            vy,
+            color,
+            {
+                size: Math.random() * 2 + 1,
+                gravity: type === "willow" ? 0.065 : 0.035,
+                decay: type === "willow" ? 0.006 : 0.009,
+                drag: type === "willow" ? 0.992 : 0.985,
+                trail: true
+            }
+        );
 
-            vx: vx,
-            vy: vy,
+    }
 
-            alpha: 1,
+    // Inner white sparkling explosion
 
-            gravity: type === "willow" ? 0.045 : 0.025,
+    for (let i = 0; i < 35; i++) {
 
-            decay: type === "willow" ? 0.006 : 0.012,
+        const angle = Math.random() * Math.PI * 2;
 
-            color: color,
+        const speed = Math.random() * 2.5 + 1;
 
-            size: Math.random() * 2 + 1,
+        addParticle(
+            x,
+            y,
+            Math.cos(angle) * speed,
+            Math.sin(angle) * speed,
+            "#ffffff",
+            {
+                size: Math.random() * 1.5 + 0.5,
+                decay: 0.015
+            }
+        );
 
-            trail: []
+    }
 
-        });
+    // Glitter particles
+
+    for (let i = 0; i < 45; i++) {
+
+        const angle = Math.random() * Math.PI * 2;
+
+        const speed = Math.random() * 6;
+
+        addParticle(
+            x,
+            y,
+            Math.cos(angle) * speed,
+            Math.sin(angle) * speed,
+            Math.random() > 0.5 ? "#ffffff" : mainColor,
+            {
+                size: 1,
+                gravity: 0.04,
+                decay: 0.02
+            }
+        );
 
     }
 
@@ -521,7 +687,7 @@ function createExplosion(x, y, color) {
 
 
 // ==========================================
-// 10. DRAW PARTICLES
+// 12. DRAW SPARKLING PARTICLES
 // ==========================================
 
 function drawParticles() {
@@ -530,53 +696,65 @@ function drawParticles() {
 
         const p = particles[i];
 
-        p.trail.push({
-            x: p.x,
-            y: p.y
-        });
+        if (p.trail) {
 
-        if (p.trail.length > 5) {
-            p.trail.shift();
+            p.history.push({
+                x: p.x,
+                y: p.y
+            });
+
+            if (p.history.length > 6) {
+                p.history.shift();
+            }
+
         }
 
         p.x += p.vx;
         p.y += p.vy;
 
+        p.vx *= p.drag;
+        p.vy *= p.drag;
+
         p.vy += p.gravity;
-
-        // Air resistance
-
-        p.vx *= 0.99;
-        p.vy *= 0.99;
 
         p.alpha -= p.decay;
 
-        // Draw particle trail
-
         ctx.save();
 
-        ctx.globalAlpha = Math.max(0, p.alpha * 0.4);
-
-        ctx.beginPath();
-
-        p.trail.forEach((point, index) => {
-
-            if (index === 0) {
-                ctx.moveTo(point.x, point.y);
-            } else {
-                ctx.lineTo(point.x, point.y);
-            }
-
-        });
-
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = p.size;
-
-        ctx.stroke();
-
-        // Draw glowing particle
-
         ctx.globalAlpha = Math.max(0, p.alpha);
+
+        // Draw particle trail
+
+        if (p.history.length > 1) {
+
+            ctx.beginPath();
+
+            p.history.forEach((point, index) => {
+
+                if (index === 0) {
+                    ctx.moveTo(point.x, point.y);
+                } else {
+                    ctx.lineTo(point.x, point.y);
+                }
+
+            });
+
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = p.size * 0.7;
+
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = p.color;
+
+            ctx.stroke();
+
+        }
+
+        // Glowing particle
+
+        ctx.fillStyle = p.color;
+
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color;
 
         ctx.beginPath();
 
@@ -588,19 +766,12 @@ function drawParticles() {
             Math.PI * 2
         );
 
-        ctx.fillStyle = p.color;
-
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = p.color;
-
         ctx.fill();
 
         ctx.restore();
 
         if (p.alpha <= 0) {
-
             particles.splice(i, 1);
-
         }
 
     }
@@ -609,30 +780,7 @@ function drawParticles() {
 
 
 // ==========================================
-// 11. ANIMATION LOOP
-// ==========================================
-
-function animate(time) {
-
-    ctx.clearRect(0, 0, width, height);
-
-    // Background
-
-    drawGalaxies(time);
-    drawStars();
-
-    // Fireworks
-
-    drawRockets();
-    drawParticles();
-
-    requestAnimationFrame(animate);
-
-}
-
-
-// ==========================================
-// 12. TOUCH AND MOUSE INTERACTION
+// 13. TOUCH AND CLICK
 // ==========================================
 
 canvas.addEventListener("pointerdown", function(event) {
@@ -646,7 +794,36 @@ canvas.addEventListener("pointerdown", function(event) {
 
 
 // ==========================================
-// 13. START WEBSITE
+// 14. MAIN ANIMATION
+// ==========================================
+
+function animate(time) {
+
+    ctx.clearRect(0, 0, width, height);
+
+    drawGalaxies(time);
+
+    drawStars();
+
+    // Random shooting stars
+
+    if (Math.random() < 0.002) {
+        createShootingStar();
+    }
+
+    drawShootingStars();
+
+    drawRockets();
+
+    drawParticles();
+
+    requestAnimationFrame(animate);
+
+}
+
+
+// ==========================================
+// 15. START
 // ==========================================
 
 resizeCanvas();
