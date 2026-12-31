@@ -1,17 +1,24 @@
 
-/* General settings */
+/* ==============================
+   GENERAL SETTINGS
+============================== */
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
 }
 
 body {
-    width: 100%;
-    height: 100vh;
-    overflow: hidden;
-
     background: #02030b;
 
     display: flex;
@@ -19,77 +26,95 @@ body {
     align-items: center;
 
     font-family: Georgia, serif;
+
     cursor: crosshair;
+
+    /* iPhone safe areas */
+    padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
 }
 
-/* Canvas background */
+/* ==============================
+   CANVAS
+============================== */
 
 #fireworks {
     position: fixed;
-    top: 0;
-    left: 0;
+
+    inset: 0;
 
     width: 100%;
     height: 100%;
 
     z-index: 1;
-    pointer-events: none;
+
+    touch-action: none;
 }
 
-/* Main content */
+/* ==============================
+   MAIN CONTENT
+============================== */
 
 .content {
     position: relative;
+
     z-index: 2;
 
-    text-align: center;
+    width: 100%;
     padding: 25px;
 
-    max-width: 750px;
-    width: 100%;
+    text-align: center;
 
     pointer-events: none;
 }
 
-/* Main title */
+/* ==============================
+   TITLE
+============================== */
 
 h1 {
-    color: #e5eaff;
+    color: #edf1ff;
 
-    font-size: clamp(32px, 6vw, 65px);
+    font-size: clamp(30px, 7vw, 65px);
+
     font-weight: normal;
 
-    margin-bottom: 30px;
+    line-height: 1.3;
 
     text-shadow:
-        0 0 10px #849aff,
-        0 0 30px #536bff,
-        0 0 60px #4655a5;
-}
+        0 0 10px rgba(160,180,255,0.8),
+        0 0 25px rgba(100,130,255,0.5),
+        0 0 50px rgba(100,110,255,0.3);
 
-/* Romantic message */
-
-.instruction {
-    color: #c5ccec;
-
-    font-size: clamp(14px, 2.5vw, 19px);
-
-    line-height: 1.8;
     margin-bottom: 25px;
 }
 
-/* Click hint */
+/* White heart */
 
-.hint {
-    color: #8291c4;
+.heart {
+    color: #ffffff;
 
-    font-size: 13px;
-    letter-spacing: 1px;
-
-    animation: glow 2s infinite alternate;
+    text-shadow:
+        0 0 10px white,
+        0 0 25px #aabaff;
 }
 
-/* Text animation */
+/* ==============================
+   INSTRUCTION
+============================== */
+
+.hint {
+    color: #c1cbea;
+
+    font-size: clamp(12px, 3vw, 16px);
+
+    letter-spacing: 1px;
+
+    animation: glow 2.5s ease-in-out infinite alternate;
+}
 
 @keyframes glow {
 
@@ -100,25 +125,32 @@ h1 {
 
     to {
         opacity: 1;
-        text-shadow: 0 0 20px #9aabff;
+        text-shadow: 0 0 18px #aabaff;
     }
 
 }
 
-/* Mobile settings */
+/* ==============================
+   MOBILE SETTINGS
+============================== */
 
 @media (max-width: 600px) {
+
+    body {
+        cursor: default;
+    }
 
     .content {
         padding: 20px;
     }
 
     h1 {
-        line-height: 1.3;
+        font-size: clamp(29px, 8vw, 42px);
     }
 
-    .instruction {
-        font-size: 15px;
+    .hint {
+        line-height: 1.8;
+        font-size: 12px;
     }
 
 }
