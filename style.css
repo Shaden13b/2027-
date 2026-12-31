@@ -4,14 +4,16 @@
     box-sizing: border-box;
 }
 
-body {
+html, body {
     width: 100%;
-    height: 100vh;
+    min-height: 100%;
     overflow: hidden;
-    background:
-        radial-gradient(ellipse at 50% 50%, #10132e 0%, #070817 45%, #02030b 100%);
-    font-family: Georgia, serif;
+}
+
+body {
+    background: radial-gradient(ellipse at center, #171b3b, #080a1b 55%, #02030b);
     color: white;
+    font-family: Georgia, serif;
 }
 
 #fireworks {
@@ -26,8 +28,8 @@ body {
 .content {
     position: relative;
     z-index: 2;
-    min-height: 100vh;
     width: 100%;
+    height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -40,7 +42,6 @@ body {
 h1 {
     font-size: clamp(2rem, 7vw, 4.5rem);
     font-weight: normal;
-    letter-spacing: 2px;
     text-shadow: 0 0 15px #a9b5ff, 0 0 35px #7779d9;
 }
 
@@ -53,18 +54,14 @@ h1 span {
     font-family: Arial, sans-serif;
     font-size: 0.9rem;
     letter-spacing: 2px;
-    color: #c4c9ed;
+    color: #dce3ff;
     text-shadow: 0 0 12px #a5b4fc;
     animation: hintGlow 2s infinite alternate;
 }
 
 @keyframes hintGlow {
-    from {
-        opacity: 0.55;
-    }
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0.5; }
+    to { opacity: 1; }
 }
 
 .kiss-section {
@@ -90,34 +87,29 @@ button {
     padding: 12px 25px;
     border: 1px solid #aaa8e8;
     border-radius: 30px;
-    background: rgba(100, 100, 180, 0.15);
+    background: rgba(100, 100, 180, 0.25);
     color: white;
     font-size: 1rem;
-    letter-spacing: 1px;
     cursor: pointer;
+    touch-action: manipulation;
     transition: 0.3s;
 }
 
 button:hover {
-    background: rgba(160, 160, 255, 0.3);
+    background: rgba(160, 160, 255, 0.4);
     box-shadow: 0 0 20px #9999ff;
     transform: scale(1.08);
 }
 
 #kissResponse {
     margin-top: 25px;
-    min-height: 25px;
+    min-height: 45px;
     font-family: Arial, sans-serif;
     font-size: 0.95rem;
     line-height: 1.5;
-    text-shadow: 0 0 10px #c6aaff;
 }
 
 @media (max-width: 480px) {
-    h1 {
-        letter-spacing: 1px;
-    }
-
     .hint {
         font-size: 0.75rem;
         letter-spacing: 1px;

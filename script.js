@@ -1,30 +1,31 @@
 const canvas = document.getElementById("fireworks");
 const ctx = canvas.getContext("2d");
 
-let width;
-let height;
-
+let width, height, dpr;
 let stars = [];
 let shootingStars = [];
 let particles = [];
-let rockets = [];
 
-// Adjust canvas size
+const colors = [
+    "#ffffff",
+    "#c8b6ff",
+    "#a5b4fc",
+    "#ffd6e7",
+    "#d8f3ff",
+    "#f5d78e"
+];
+
+// Canvas size
 function resizeCanvas() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-
-    canvas.width = width * window.devicePixelRatio;
-    canvas.height = height * window.devicePixelRatio;
-
-    ctx.setTransform(
-        window.devicePixelRatio, 0,
-        0, window.devicePixelRatio,
-        0, 0
-    );
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     width = window.innerWidth;
     height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     createStars();
 }
@@ -32,43 +33,42 @@ function resizeCanvas() {
 window.addEventListener("resize", resizeCanvas);
 
 
-// Create moving stars
+// Create stars
 function createStars() {
     stars = [];
 
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 220; i++) {
         stars.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            size: Math.random() * 1.8 + 0.3,
-            opacity: Math.random(),
-            speed: Math.random() * 0.015 + 0.003,
-            direction: Math.random() > 0.5 ? 1 : -1,
-            moveX: (Math.random() - 0.5) * 0.15,
-            moveY: Math.random() * 0.25 + 0.05,
-            falling: Math.random() < 0.35
+            size: Math.random() * 1.8 + 0.7,
+            opacity: Math.random() * 0.7 + 0.3,
+            speed: Math.random() * 0.015 + 0.004,
+            direction: Math.random() < 0.5 ? 1 : -1,
+            fallSpeed: Math.random() * 0.5 + 0.15,
+            drift: (Math.random() - 0.5) * 0.3,
+            falling: Math.random() < 0.4
         });
     }
 }
 
 
-// Draw and animate stars
+// Animate stars
 function drawStars() {
     stars.forEach(star => {
-
         star.opacity += star.speed * star.direction;
 
         if (star.opacity >= 1 || star.opacity <= 0.2) {
             star.direction *= -1;
         }
 
-        star.x += star.moveX;
+        star.x += star.drift;
 
         if (star.falling) {
-            star.y += star.moveY;
+            star.y += star.fallSpeed;
         }
 
-        if (star.y > height) {
+        if (star.y > height + 5) {
             star.y = -5;
             star.x = Math.random() * width;
         }
@@ -78,28 +78,16 @@ function drawStars() {
 
         ctx.globalAlpha = star.opacity;
         ctx.fillStyle = "#ffffff";
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 12;
         ctx.shadowColor = "#aabaff";
 
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
         ctx.fill();
 
-        // Add a sparkle shape to some stars
-        if (star.size > 1.5) {
-            ctx.fillRect(
-                star.x - 3,
-                star.y - 0.4,
-                6,
-                0.8
-            );
-
-            ctx.fillRect(
-                star.x - 0.4,
-                star.y - 3,
-                0.8,
-                6
-            );
+        if (star.size > 1.8) {
+            ctx.fillRect(star.x - 4, star.y - 0.5, 8, 1);
+            ctx.fillRect(star.x - 0.5, star.y - 4, 1, 8);
         }
     });
 
@@ -111,35 +99,31 @@ function drawStars() {
 // Shooting stars
 function createShootingStar() {
     shootingStars.push({
-        x: Math.random() * width,
+        x: Math.random() * width * 0.8,
         y: Math.random() * height * 0.5,
-        length: Math.random() * 100 + 60,
-        speed: Math.random() * 8 + 6,
+        length: Math.random() * 100 + 70,
+        speed: Math.random() * 7 + 7,
         opacity: 1
     });
 }
 
 function drawShootingStars() {
     shootingStars.forEach((star, index) => {
-
         star.x += star.speed;
-        star.y += star.speed * 0.5;
+        star.y += star.speed * 0.45;
         star.opacity -= 0.012;
 
         ctx.beginPath();
         ctx.moveTo(star.x, star.y);
-
         ctx.lineTo(
             star.x - star.length,
-            star.y - star.length * 0.5
+            star.y - star.length * 0.45
         );
 
-        ctx.strokeStyle =
-            `rgba(220, 230, 255, ${star.opacity})`;
-
+        ctx.strokeStyle = `rgba(220,230,255,${star.opacity})`;
         ctx.lineWidth = 2;
         ctx.shadowBlur = 15;
-        ctx.shadowColor = "#aabaff";
+        ctx.shadowColor = "#ffffff";
         ctx.stroke();
 
         if (star.opacity <= 0) {
@@ -151,36 +135,31 @@ function drawShootingStars() {
 }
 
 
-// Create fireworks
+// Fireworks explosion
 function createExplosion(x, y, color) {
-
     const types = ["peony", "ring", "willow"];
     const type = types[Math.floor(Math.random() * types.length)];
 
-    const count = 150;
+    const count = 130;
 
     for (let i = 0; i < count; i++) {
-
         const angle = Math.PI * 2 * i / count;
 
         let speed;
 
         if (type === "ring") {
-            speed = 3.8;
+            speed = 4;
         } else if (type === "willow") {
             speed = Math.random() * 3 + 2;
         } else {
             speed = Math.random() * 5 + 2.5;
         }
 
-        const vx = Math.cos(angle) * speed;
-        const vy = Math.sin(angle) * speed;
-
         particles.push({
             x: x,
             y: y,
-            vx: vx,
-            vy: vy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
             color: color,
             alpha: 1,
             decay: Math.random() * 0.012 + 0.006,
@@ -193,38 +172,26 @@ function createExplosion(x, y, color) {
 
 // Draw fireworks
 function drawParticles() {
+    particles.forEach((p, index) => {
+        p.x += p.vx;
+        p.y += p.vy;
 
-    particles.forEach((particle, index) => {
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.vy *= 0.99;
 
-        particle.x += particle.vx;
-        particle.y += particle.vy;
+        p.alpha -= p.decay;
 
-        particle.vy += particle.gravity;
-
-        particle.vx *= 0.99;
-        particle.vy *= 0.99;
-
-        particle.alpha -= particle.decay;
-
-        ctx.globalAlpha = particle.alpha;
-        ctx.fillStyle = particle.color;
-
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
         ctx.shadowBlur = 12;
-        ctx.shadowColor = particle.color;
+        ctx.shadowColor = p.color;
 
         ctx.beginPath();
-
-        ctx.arc(
-            particle.x,
-            particle.y,
-            particle.size,
-            0,
-            Math.PI * 2
-        );
-
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
 
-        if (particle.alpha <= 0) {
+        if (p.alpha <= 0) {
             particles.splice(index, 1);
         }
     });
@@ -234,27 +201,14 @@ function drawParticles() {
 }
 
 
-// Firework colors
-const colors = [
-    "#ffffff",
-    "#c8b6ff",
-    "#a5b4fc",
-    "#ffd6e7",
-    "#d8f3ff",
-    "#f5d78e"
-];
-
-
-// Animation loop
+// Main animation
 function animate() {
-
     ctx.clearRect(0, 0, width, height);
 
     drawStars();
     drawShootingStars();
     drawParticles();
 
-    // Random shooting stars
     if (Math.random() < 0.006 && shootingStars.length < 3) {
         createShootingStar();
     }
@@ -263,18 +217,13 @@ function animate() {
 }
 
 
-// Tap anywhere to create fireworks
-canvas.addEventListener("pointerdown", function(event) {
-
+// Click anywhere to launch fireworks
+document.addEventListener("click", function(event) {
     const color = colors[
         Math.floor(Math.random() * colors.length)
     ];
 
-    createExplosion(
-        event.clientX,
-        event.clientY,
-        color
-    );
+    createExplosion(event.clientX, event.clientY, color);
 });
 
 
@@ -284,7 +233,6 @@ const noButton = document.getElementById("noButton");
 const kissResponse = document.getElementById("kissResponse");
 
 yesButton.addEventListener("click", function(event) {
-
     event.stopPropagation();
 
     kissResponse.textContent =
@@ -292,16 +240,10 @@ yesButton.addEventListener("click", function(event) {
 
     kissResponse.style.color = "#e5dafa";
 
-    createExplosion(
-        width / 2,
-        height / 2,
-        "#ffb6d9"
-    );
+    createExplosion(width / 2, height / 2, "#ffb6d9");
 });
 
-
 noButton.addEventListener("click", function(event) {
-
     event.stopPropagation();
 
     kissResponse.textContent =
@@ -311,6 +253,6 @@ noButton.addEventListener("click", function(event) {
 });
 
 
-// Start website
+// Start
 resizeCanvas();
 requestAnimationFrame(animate);
