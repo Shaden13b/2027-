@@ -34,7 +34,6 @@ body {
 .content {
     position: relative;
     z-index: 2;
-
     width: 100%;
     height: 100vh;
 
@@ -62,14 +61,11 @@ h1 span {
 
 .hint {
     margin-top: 22px;
-
     font-family: Arial, sans-serif;
     font-size: 0.9rem;
     letter-spacing: 2px;
-
     color: #dce3ff;
     text-shadow: 0 0 12px #a5b4fc;
-
     animation: hintGlow 2s infinite alternate;
 }
 
@@ -83,106 +79,9 @@ h1 span {
     }
 }
 
-.kiss-section {
-    margin-top: 55px;
-    pointer-events: auto;
-}
-
-.kiss-question {
-    font-size: clamp(1.1rem, 4vw, 1.6rem);
-
-    color: #eeeaff;
-    margin-bottom: 22px;
-
-    text-shadow: 0 0 12px #a5a5ff;
-}
-
-.kiss-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 18px;
-}
-
-button {
-    min-width: 100px;
-    padding: 12px 25px;
-
-    border: 1px solid #aaa8e8;
-    border-radius: 30px;
-
-    background: rgba(100, 100, 180, 0.25);
-
-    color: white;
-    font-size: 1rem;
-
-    cursor: pointer;
-    touch-action: manipulation;
-
-    transition: 0.3s;
-}
-
-button:hover {
-    background: rgba(160, 160, 255, 0.4);
-
-    box-shadow: 0 0 20px #9999ff;
-
-    transform: scale(1.08);
-}
-
-#kissResponse {
-    margin-top: 25px;
-    min-height: 45px;
-
-    font-family: Arial, sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-/* Crying cat image */
-
-#wrongImage {
-    display: block;
-
-    width: 180px;
-    max-width: 70vw;
-    max-height: 0;
-
-    object-fit: contain;
-    margin: 0 auto;
-
-    opacity: 0;
-    transform: translateY(25px);
-
-    pointer-events: none;
-}
-
-#wrongImage.show {
-    max-height: 300px;
-    animation: fadeSlide 0.6s ease forwards;
-}
-
-@keyframes fadeSlide {
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 @media (max-width: 480px) {
-
     .hint {
         font-size: 0.75rem;
         letter-spacing: 1px;
     }
-
-    .kiss-question {
-        max-width: 300px;
-        line-height: 1.5;
-    }
-
 }
