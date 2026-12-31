@@ -1,30 +1,17 @@
-
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
-
-html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
 }
 
 body {
-    background: #02030b;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 50%, #10132e 0%, #070817 45%, #02030b 100%);
     font-family: Georgia, serif;
-
-    padding:
-        env(safe-area-inset-top)
-        env(safe-area-inset-right)
-        env(safe-area-inset-bottom)
-        env(safe-area-inset-left);
+    color: white;
 }
 
 #fireworks {
@@ -33,70 +20,63 @@ body {
     width: 100%;
     height: 100%;
     z-index: 1;
-    touch-action: none;
+    pointer-events: none;
 }
 
 .content {
     position: relative;
     z-index: 2;
+    min-height: 100vh;
     width: 100%;
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     text-align: center;
+    padding: 20px;
     pointer-events: none;
 }
 
 h1 {
-    color: #edf1ff;
-    font-size: clamp(30px, 7vw, 55px);
+    font-size: clamp(2rem, 7vw, 4.5rem);
     font-weight: normal;
-    line-height: 1.3;
-    margin-bottom: 22px;
-
-    text-shadow:
-        0 0 10px rgba(160,180,255,0.8),
-        0 0 25px rgba(100,130,255,0.5),
-        0 0 50px rgba(100,110,255,0.3);
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px #a9b5ff, 0 0 35px #7779d9;
 }
 
-.heart {
+h1 span {
     color: white;
-    text-shadow: 0 0 15px white;
 }
 
 .hint {
-    color: #c1cbea;
-    font-size: 13px;
-    letter-spacing: 1px;
-    line-height: 1.8;
-
-    animation: glow 2.5s infinite alternate;
+    margin-top: 22px;
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: #c4c9ed;
+    text-shadow: 0 0 12px #a5b4fc;
+    animation: hintGlow 2s infinite alternate;
 }
 
-@keyframes glow {
+@keyframes hintGlow {
     from {
-        opacity: 0.5;
-        text-shadow: 0 0 5px #849aff;
+        opacity: 0.55;
     }
-
     to {
         opacity: 1;
-        text-shadow: 0 0 18px #aabaff;
     }
 }
 
-/* Kiss question */
-
 .kiss-section {
-    margin-top: 45px;
+    margin-top: 55px;
     pointer-events: auto;
 }
 
 .kiss-question {
-    color: #e1ddf5;
-    font-size: clamp(15px, 3.5vw, 19px);
-    line-height: 1.6;
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    color: #eeeaff;
     margin-bottom: 22px;
-    text-shadow: 0 0 12px #8b83c8;
+    text-shadow: 0 0 12px #a5a5ff;
 }
 
 .kiss-buttons {
@@ -105,60 +85,46 @@ h1 {
     gap: 18px;
 }
 
-.kiss-buttons button {
-    min-width: 105px;
-    padding: 13px 25px;
-
+button {
+    min-width: 100px;
+    padding: 12px 25px;
+    border: 1px solid #aaa8e8;
     border-radius: 30px;
-    font-family: Georgia, serif;
-    font-size: 14px;
-
+    background: rgba(100, 100, 180, 0.15);
+    color: white;
+    font-size: 1rem;
+    letter-spacing: 1px;
     cursor: pointer;
-    transition: 0.25s;
+    transition: 0.3s;
 }
 
-.yes-button {
-    background: #26364b;
-    color: #e5edff;
-    border: 1px solid #8499c9;
-    box-shadow: 0 0 15px rgba(120,150,255,0.2);
-}
-
-.no-button {
-    background: #211d2d;
-    color: #c7bcd5;
-    border: 1px solid #62536e;
-}
-
-.kiss-buttons button:active {
-    transform: scale(0.94);
+button:hover {
+    background: rgba(160, 160, 255, 0.3);
+    box-shadow: 0 0 20px #9999ff;
+    transform: scale(1.08);
 }
 
 #kissResponse {
-    color: #e5dafa;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-top: 22px;
-    min-height: 24px;
-    text-shadow: 0 0 12px #b59aff;
+    margin-top: 25px;
+    min-height: 25px;
+    font-family: Arial, sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-shadow: 0 0 10px #c6aaff;
 }
 
-@media (max-width: 600px) {
-
-    .content {
-        padding: 18px;
-    }
-
+@media (max-width: 480px) {
     h1 {
-        font-size: clamp(29px, 8vw, 40px);
+        letter-spacing: 1px;
     }
 
-    .kiss-section {
-        margin-top: 35px;
+    .hint {
+        font-size: 0.75rem;
+        letter-spacing: 1px;
     }
 
     .kiss-question {
-        font-size: 15px;
+        max-width: 300px;
+        line-height: 1.5;
     }
-
 }
